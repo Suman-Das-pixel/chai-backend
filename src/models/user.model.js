@@ -1,5 +1,6 @@
 const {Schema} = require("mongoose");
 const bcrypt = require("bcrypt");
+const jwt = require("jsonwebtoken");
 
 const userSchema = new Schema({
     username : {
@@ -57,4 +58,32 @@ userSchema.methods.isPasswordMatch = async function(password){
     return await bcrypt.compare(password , this.password);
 }
 
+// generate access token :
+
+userSchema.methods.generateAccessToken =  function (){
+   return jwt.sign(
+        {
+            _id : this._id,
+            email : this.email,
+            username : this.username
+        },
+        process.env.ACCESS_TOKEN_SECRET,
+        {
+            expiresIn : process.env.ACCESS_TOKEN_EXPIRY
+        }
+    );
+}
+
+// generate refresh token :
+userSchema.methods.generateRefreshToken =  function (){
+   return jwt.sign(
+        {
+            _id : this._id
+        },
+        process.env.REFRESH_TOKEN_SECRET,
+        {
+            expiresIn : process.env.REFRESH_TOKEN_EXPIRY
+        }
+    );
+}
 module.exports = mongoose.model("User" , userSchema);
