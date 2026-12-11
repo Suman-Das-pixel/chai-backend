@@ -1,0 +1,107 @@
+const validator = require("validator");
+const {isImageURLValid} = require("../utils/validateImageURLFormat");
+
+const validateUserRegisteredDetails = (req,res,next)=> {
+    
+    const {username , email , fullname , password} = req.body;
+    console.log(req.files);
+    
+    const avatarLocalPath = req.files?.avatar[0]?.path; // gives the original image file name 
+    const coverImageLocalPath = req.files?.coverImage[0]?.path; // gives the original image file name
+    
+    // check all fields are provided :
+        if (!username || !email || !fullname || !password || !avatarLocalPath) {
+            return res.status(400).json({
+                success: false,
+                message: "username , email , fullname , password & avatar image must be required"
+            });
+        }
+    // Check some fields are strings :
+        if (
+            typeof (username) !== "string" ||
+            typeof (email) !== "string" ||
+            typeof (fullname) !== "string" ||
+            typeof (password) !== "string"
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "username , email , fullname , password - must me string value"
+            });
+        }
+
+    // Check blank spaces :
+        if (
+            !username.trim() ||
+            !email.trim() ||
+            !fullname.trim() ||
+            !password.trim()
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "username , email , fullname , password  -Fields can't blank spaces"
+            });
+        }
+
+    //  Check username format : Only letters, numbers and underscore allowed
+        if (!/^[a-zA-Z0-9_]+$/.test(username.trim())) {
+            return res.status(400).json({
+                success: false,
+                message: "Username can contain only letters, numbers and underscores"
+            });
+        }
+
+    // Check email format :
+        if (!validator.isEmail(email.trim())) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid email format"
+            });
+        }
+
+    // Check fullname format : Only letters and spaces allowed 
+        if (!/^[a-zA-Z ]+$/.test(fullname.trim())) {
+            return res.status(400).json({
+                success: false,
+                message: "Fullname can't contain numbers or special characters"
+            });
+        }
+
+    // Check fullname length :
+        if (fullname.trim().length <= 4) {
+            return res.status(400).json({
+                success: false,
+                message: "Fullname must be greater than 4 characters"
+            });
+        }
+    // check avatar image extension    
+        if (!isImageURLValid(avatarLocalPath)) {
+           return res.status(400).json({
+                success: false,
+                message: "Avatar must be a valid image URL extension (.jpg, .jpeg, .png, .webp, .gif)"
+            });
+        }
+    
+    
+    // Check password strength :
+        if (!validator.isStrongPassword(password)) {
+            return res.status(400).json({
+                success: false,
+                message: "Password must be strong"
+            });
+        }
+
+    // check if coverImage is exist :
+        if(coverImageLocalPath){  
+            if (!isImageURLValid(coverImageLocalPath)) {
+                return res.status(400).json({
+                    success: false,
+                    message: "coverImage must be a valid image URL extension(.jpg, .jpeg, .png, .webp, .gif)"
+                });
+            }
+        }    
+    // validation successfull :     
+    next();
+
+}
+
+module.exports = {validateUserRegisteredDetails};
