@@ -83,13 +83,6 @@ const validateUserRegisteredDetails = (req,res,next)=> {
                 message: "Fullname must be greater than 4 characters"
             });
         }
-    // check avatar image extension    
-        if (!isImageURLValid(avatarImageLocalPath)) {
-           return res.status(400).json({
-                success: false,
-                message: "Avatar must be a valid image URL extension (.jpg, .jpeg, .png, .webp, .gif)"
-            });
-        }
     
     
     // Check password strength :
@@ -99,21 +92,20 @@ const validateUserRegisteredDetails = (req,res,next)=> {
                 message: "Password must be strong"
             });
         }    
-    // validation successfull : 
-     
+
     // check for coverImage :        
     if((req.files && Array.isArray(req.files.coverImage) && req.files.coverImage.length)){
         const coverImageLocalPath  = req.files.coverImage[0].path;
-        if(coverImageLocalPath){  
             if (!isImageURLValid(coverImageLocalPath)) {
                 return res.status(400).json({
                     success: false,
                     message: "coverImage must be a valid image URL extension(.jpg, .jpeg, .png, .webp, .gif)"
                 });
-            }
-        }        
+            }       
         req.coverImageLocalPath = coverImageLocalPath;    
     }    
+
+    // validation successfull :
     next();
 
 }
