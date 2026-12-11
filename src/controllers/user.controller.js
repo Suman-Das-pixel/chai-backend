@@ -130,4 +130,6 @@ const userLogin = async(req,res) => {
         });
     }
 }
-module.exports = {userRegister};
+
+const userLogout = async (req,res)=> {}
+module.exports = {userRegister , userLogin , userLogout};
