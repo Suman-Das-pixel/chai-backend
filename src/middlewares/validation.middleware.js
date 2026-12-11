@@ -101,7 +101,7 @@ const validateUserRegisteredDetails = (req,res,next)=> {
         }    
     // validation successfull : 
      
-    // check if coverImage :        
+    // check for coverImage :        
     if((req.files && Array.isArray(req.files.coverImage) && req.files.coverImage.length)){
         const coverImageLocalPath  = req.files.coverImage[0].path;
         if(coverImageLocalPath){  
