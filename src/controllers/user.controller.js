@@ -1,6 +1,12 @@
 const User = require("../models/user.model.js");
 const {uploadFileOnCloudinary} = require("../utils/cloudinary.js");
 
+const generateAccessAndRefreshToken = async (user)=> {
+    const accessToken = user.generateAccessToken();
+    const refreshToken = user.generateRefreshToken(); 
+    return { accessToken , refreshToken};
+}
+
 const userRegister = async (req,res)=> {
     
     const {username , email , password , fullname} = req.body;
@@ -72,4 +78,56 @@ const userRegister = async (req,res)=> {
     
 }
 
+const userLogin = async(req,res) => {
+    try {
+        const {username , email , password} = req.body;
+        const user = await User.findOne({
+            $or : [
+                { username } , { email }
+            ]
+        });
+        if(!user){
+            return res.status(404).json({
+                success : false,
+                message : "user doesn't exist !!"
+            });
+        }
+        const isPasswordValid = await user.isPasswordMatch(password);
+        if(!isPasswordValid){
+            return res.status(400).json({
+                success : false,
+                message : "Invalid credentials"
+            });
+        }
+        
+
+        const {accessToken , refreshToken} = await generateAccessAndRefreshToken(user);
+        user.refreshToken = refreshToken;
+        await user.save({validateBeforeSave : false});
+
+        const loggedInUser = user.select("-password -refreshToken");
+        
+        const options = {
+            httpOnly : true,
+            secure : true 
+        };
+
+        res
+        .status(200)
+        .cookie("accessToken" , accessToken)
+        .cookie("refreshToken" , refreshToken)
+        .json({
+            success : true,
+            message : "Logged In successfully",
+            user : loggedInUser,
+            accessToken,
+            refreshToken
+        });
+    } catch (err) {
+        res.status(500).json({
+            success : false,
+            message : err.message
+        });
+    }
+}
 module.exports = {userRegister};
