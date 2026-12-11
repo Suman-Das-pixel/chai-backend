@@ -2,20 +2,30 @@ const validator = require("validator");
 const {isImageURLValid} = require("../utils/validateImageURLFormat");
 
 const validateUserRegisteredDetails = (req,res,next)=> {
-    
-    const {username , email , fullname , password} = req.body;
-    console.log(req.files);
-    
-    const avatarLocalPath = req.files?.avatar[0]?.path; // gives the original image file name 
-    const coverImageLocalPath = req.files?.coverImage[0]?.path; // gives the original image file name
+    const {username , email , fullname , password} = req.body; 
     
     // check all fields are provided :
-        if (!username || !email || !fullname || !password || !avatarLocalPath) {
+        if (!username || !email || !fullname || !password) {
             return res.status(400).json({
                 success: false,
-                message: "username , email , fullname , password & avatar image must be required"
+                message: "username , email , fullname , password must be required"
             });
         }
+        // check for avatar image :
+        if(!(req.files && Array.isArray(req.files.avatar) && req.files.avatar.length)){        
+            return res.status(400).json({
+                success : false,
+                message : "Avatar image is required"
+        });
+    }
+
+    const avatarImageLocalPath = req.files.avatar[0].path;
+    if(!isImageURLValid(avatarImageLocalPath)){
+        return res.status(400).json({
+            success: false,
+            message: "avatar must be a valid image URL extension(.jpg, .jpeg, .png, .webp, .gif)"
+        });
+    }
     // Check some fields are strings :
         if (
             typeof (username) !== "string" ||
@@ -74,7 +84,7 @@ const validateUserRegisteredDetails = (req,res,next)=> {
             });
         }
     // check avatar image extension    
-        if (!isImageURLValid(avatarLocalPath)) {
+        if (!isImageURLValid(avatarImageLocalPath)) {
            return res.status(400).json({
                 success: false,
                 message: "Avatar must be a valid image URL extension (.jpg, .jpeg, .png, .webp, .gif)"
@@ -88,9 +98,12 @@ const validateUserRegisteredDetails = (req,res,next)=> {
                 success: false,
                 message: "Password must be strong"
             });
-        }
-
-    // check if coverImage is exist :
+        }    
+    // validation successfull : 
+     
+    // check if coverImage :        
+    if((req.files && Array.isArray(req.files.coverImage) && req.files.coverImage.length)){
+        const coverImageLocalPath  = req.files.coverImage[0].path;
         if(coverImageLocalPath){  
             if (!isImageURLValid(coverImageLocalPath)) {
                 return res.status(400).json({
@@ -98,8 +111,9 @@ const validateUserRegisteredDetails = (req,res,next)=> {
                     message: "coverImage must be a valid image URL extension(.jpg, .jpeg, .png, .webp, .gif)"
                 });
             }
-        }    
-    // validation successfull :     
+        }        
+        req.coverImageLocalPath = coverImageLocalPath;    
+    }    
     next();
 
 }

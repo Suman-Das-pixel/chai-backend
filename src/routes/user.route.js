@@ -1,8 +1,8 @@
 const express = require("express");
 const router = express.Router();
-const {userRegister} = require("../controllers/user.controller");
-const {upload} = require("../middlewares/multer.middleware");
-const {validateUserRegisteredDetails} = require("../middlewares/validation.middleware");
+const {userRegister} = require("../controllers/user.controller.js");
+const {upload} = require("../middlewares/multer.middleware.js");
+const {validateUserRegisteredDetails} = require("../middlewares/validation.middleware.js");
 router.route("/register").post(
 
     upload.fields([

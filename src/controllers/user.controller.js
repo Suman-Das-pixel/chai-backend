@@ -1,13 +1,13 @@
-const User = require("../models/user.model");
-const {uploadFileOnCloudinary} = require("../utils/cloudinary");
+const User = require("../models/user.model.js");
+const {uploadFileOnCloudinary} = require("../utils/cloudinary.js");
 
 const userRegister = async (req,res)=> {
     
     const {username , email , password , fullname} = req.body;
-    
 
-    const avatarLocalPath = req.files.avatar[0].path;  
-    const coverImageLocalPath = req.files?.coverImage[0]?.path; 
+    const avatarLocalPath = req.files.avatar[0].path;
+    const coverImageLocalPath = req.coverImageLocalPath;  
+
     let coverImage;
 
     try {
@@ -18,7 +18,7 @@ const userRegister = async (req,res)=> {
             message : "something wen't wrong while upload the avatar image"
             });
         }
-
+    
         if(coverImageLocalPath){
             coverImage = await uploadFileOnCloudinary(coverImageLocalPath);
             if(!coverImage){
@@ -31,7 +31,7 @@ const userRegister = async (req,res)=> {
     
         const existedUser = await User.findOne({
             $or: [{ username }, { email }]
-        })
+        });
 
         if(existedUser){
             return res.status(409).json({
@@ -43,11 +43,10 @@ const userRegister = async (req,res)=> {
             username,
             email,
             fullname,
-            avatar : avatar.url,
+            avatar : avatarImage.url,
             coverImage : coverImage?.url || null,
             password
         });
-
         const createdUser = await User.findById(user._id).select(
             "-password -refreshToken"
         )

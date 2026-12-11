@@ -1,4 +1,4 @@
-const {Schema} = require("mongoose");
+const {Schema , model } = require("mongoose");
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
 
@@ -49,10 +49,9 @@ const userSchema = new Schema({
 });
 
 // before save the document , hashed the password if the password update(using "pre" middleware) :
-userSchema.pre("save" , async function(next){
-    if(!this.isModified("password")) return next();
+userSchema.pre("save" , async function(){
+    if(!this.isModified("password")) return;
     this.password = await bcrypt.hash(this.password , 10);
-    next();
 });
 
 // checking for corret passowrd :
@@ -88,4 +87,4 @@ userSchema.methods.generateRefreshToken =  function (){
         }
     );
 }
-module.exports = mongoose.model("User" , userSchema);
+module.exports = model("User" , userSchema);
