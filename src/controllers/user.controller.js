@@ -1,6 +1,7 @@
 const User = require("../models/user.model.js");
 const {uploadFileOnCloudinary} = require("../utils/cloudinary.js");
 const jwt = require("jsonwebtoken");
+const validator = require("validator");
 
 const generateAccessAndRefreshToken = async (user)=> {
     const accessToken = user.generateAccessToken();
@@ -204,6 +205,65 @@ const refreshAccessToken = async (req,res) => {
         });    
     }
 }
+
+const changeCurrentPassword = async (req,res)=> {
+
+   try {
+    
+     const {oldPassword , newPassword , confirmPassword}  = req.body;
+     const user = req.user;
+     const isOldPasswordMatch = await user.isPasswordMatch(oldPassword);
+     
+     // checl old password :
+    if(!isOldPasswordMatch){
+        return res.status(400).json({
+            success : false,
+            message : "old password is wrong !!"
+        });
+    }
+
+    // check the length of the password :
+    if(!(newPassword.length>=8)){
+        return res.status(400).json({
+            success : false,
+            message : "new password must be 8 characters"
+        }); 
+    }
+
+    // check the password is strong or not :
+    if(!validator.isStrongPassword(newPassword)){
+        return res.status(400).json({
+            success : false,
+            message : "new password must be strong"
+        });
+    }
+
+    // compare new password and confirm password :
+    if(newPassword !== confirmPassword){
+        return res.status(400).json({
+            success : false,
+            message : "new password and confirm password must be same"
+        });
+    }
+
+    // update the password
+    user.password = newPassword;
+    await user.save({validateBeforeSave :  false});
+    
+    
+    return res.status(200).json({
+        success : true,
+        message : "password updated successfully"
+    });
+
+   } catch (err) {
+        return res.status(500).json({
+            success : true,
+            message : err.message
+        });
+   }
+}
+
 module.exports = {
     userRegister , 
     userLogin , 
