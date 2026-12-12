@@ -1,8 +1,13 @@
 const express = require("express");
 const router = express.Router();
-const {userRegister} = require("../controllers/user.controller.js");
+
 const {upload} = require("../middlewares/multer.middleware.js");
 const {validateUserRegisteredDetails} = require("../middlewares/validation.middleware.js");
+const {userAuth} = require("../middlewares/auth.middleware.js");
+
+const {userRegister} = require("../controllers/user.controller.js");
+const {userLogin , userLogout , refreshAccessToken} = require("../controllers/user.controller.js")
+
 router.route("/register").post(
 
     upload.fields([
@@ -19,6 +24,10 @@ router.route("/register").post(
 
     userRegister
 );
+
+router.route("/login").post(userLogin);
+router.route("/logout").post(userAuth , userLogout);
+router.route("/refresh-token" , refreshAccessToken);
 
 
 
