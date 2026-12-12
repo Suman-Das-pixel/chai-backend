@@ -310,6 +310,40 @@ const updateAvatarImage = async(req,res)=> {
 }
 
 
+const updateCoverImage = async(req,res)=> {
+    
+    try {
+        const coverImageLocalPath = req.file.path;
+        const coverImage = await uploadFileOnCloudinary(coverImageLocalPath);
+        if(!coverImage){
+            return res.status(400).json({
+                success : false,
+                message : "something wen't wrong while update the cover image"
+            });
+        }
+       const updatedProfile =  await User.findByIdAndUpdate(req.user_id , 
+            {
+                $set : {
+                    coverImage : coverImage.url
+                }
+            },
+            {
+                new : true
+            }
+        ).select("-password -refreshToken");
+        return res.status(200).json({
+            success : false,
+            message : "cover image updated successfully",
+            updatedProfile
+        });
+    } catch (err) {
+        res.status(500).json({
+            success : false,
+            message : err.message  
+        });
+    }
+}
+
 module.exports = {
     userRegister , 
     userLogin , 
@@ -317,5 +351,6 @@ module.exports = {
     refreshAccessToken ,
     changeCurrentPassword,
     getCurrentUser,
-    updateAvatarImage
+    updateAvatarImage,
+    updateCoverImage
 };

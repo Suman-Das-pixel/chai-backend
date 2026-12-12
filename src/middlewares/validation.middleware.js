@@ -117,7 +117,7 @@ const validateProfileImage = (req,res, next)=> {
     if(!imageLocalPath){
         return res.status(400).json({
             success : false,
-            message : "image is required"
+            message : "image file is required"
         });
     }
 
