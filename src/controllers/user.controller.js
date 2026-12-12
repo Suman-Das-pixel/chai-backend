@@ -209,7 +209,7 @@ const refreshAccessToken = async (req,res) => {
 const changeCurrentPassword = async (req,res)=> {
 
    try {
-    
+
      const {oldPassword , newPassword , confirmPassword}  = req.body;
      const user = req.user;
      const isOldPasswordMatch = await user.isPasswordMatch(oldPassword);
@@ -264,9 +264,58 @@ const changeCurrentPassword = async (req,res)=> {
    }
 }
 
+const getCurrentUser = (req,res)=> {
+    
+    const currentUser = req.user;
+    
+    return res.status(200).json({
+        success : true,
+        message : "current user fetch successfully",
+        currentUser
+    });
+}
+
+const updateAvatarImage = async(req,res)=> {
+    
+    try {
+        const avatarLocalPath = req.avatarImagePath;
+        const avatar = await uploadFileOnCloudinary(avatarLocalPath);
+        if(!avatar){
+            return res.status(400).json({
+                success : false,
+                message : "something wen't wrong while update the avatar image"
+            });
+        }
+       const updatedProfile =  await User.findByIdAndUpdate(req.user_id , 
+            {
+                $set : {
+                    avatar : avatar.url
+                }
+            },
+            {
+                new : true
+            }
+        ).select("-password -refreshToken");
+        return res.status(200).json({
+            success : false,
+            message : "avtar image updated successfully",
+            updatedProfile
+        });
+    } catch (err) {
+        res.status(500).json({
+            success : false,
+            message : err.message  
+        });
+    }
+}
+
+
 module.exports = {
     userRegister , 
     userLogin , 
     userLogout , 
-    refreshAccessToken
+    refreshAccessToken ,
+    changeCurrentPassword,
+    getCurrentUser,
+    updateAvatarImage
 };
