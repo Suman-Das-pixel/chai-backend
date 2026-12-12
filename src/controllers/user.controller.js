@@ -278,8 +278,8 @@ const getCurrentUser = (req,res)=> {
 const updateAvatarImage = async(req,res)=> {
     
     try {
-        const avatarLocalPath = req.avatarImagePath;
-        const avatar = await uploadFileOnCloudinary(avatarLocalPath);
+        const avatarImageLocalPath = req.file.path;
+        const avatar = await uploadFileOnCloudinary(avatarImageLocalPath);
         if(!avatar){
             return res.status(400).json({
                 success : false,

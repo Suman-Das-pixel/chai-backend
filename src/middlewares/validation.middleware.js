@@ -110,4 +110,23 @@ const validateUserRegisteredDetails = (req,res,next)=> {
 
 }
 
-module.exports = {validateUserRegisteredDetails};
+const validateProfileImage = (req,res, next)=> {
+    
+    const imageLocalPath = req.file?.path;
+    
+    if(!imageLocalPath){
+        return res.status(400).json({
+            success : false,
+            message : "image is required"
+        });
+    }
+
+    if(!(isImageURLValid(imageLocalPath))){
+        return res.status(400).json({
+            success :  false,
+            message: "image must be a valid image URL extension(.jpg, .jpeg, .png, .webp, .gif)";
+        });
+    }
+    next();
+}
+module.exports = {validateUserRegisteredDetails , validateProfileImage};
