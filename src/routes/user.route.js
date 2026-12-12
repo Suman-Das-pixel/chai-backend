@@ -27,7 +27,7 @@ router.route("/register").post(
 
 router.route("/login").post(userLogin);
 router.route("/logout").post(userAuth , userLogout);
-router.route("/refresh-token" , refreshAccessToken);
+router.route("/refresh-token").post(refreshAccessToken);
 
 
 
