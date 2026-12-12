@@ -124,7 +124,7 @@ const validateProfileImage = (req,res, next)=> {
     if(!(isImageURLValid(imageLocalPath))){
         return res.status(400).json({
             success :  false,
-            message: "image must be a valid image URL extension(.jpg, .jpeg, .png, .webp, .gif)";
+            message: "image must be a valid image URL extension(.jpg, .jpeg, .png, .webp, .gif)"
         });
     }
     next();
