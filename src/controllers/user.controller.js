@@ -1,4 +1,5 @@
 const User = require("../models/user.model.js");
+const Subscription = require("../models/subscription.model.js");
 const {uploadFileOnCloudinary} = require("../utils/cloudinary.js");
 const jwt = require("jsonwebtoken");
 const validator = require("validator");
@@ -344,6 +345,88 @@ const updateCoverImage = async(req,res)=> {
     }
 }
 
+const getChannelProfile = async(req,res)=> {
+    try {
+        const {username} = req.params;
+
+        const channel = await User.findOne({username}).select("-email -password - refreshToken");
+        if(!channel){
+            return res.status(404).json({
+                success :  false,
+                message : "channel doesn't exist"
+            });
+        }
+    const result = await Subscription.aggregate([{
+        $facet: {
+            subscriberCount: [
+                {
+                    $match: {
+                        channel: channel._id
+                    }
+                },
+                {
+                    $count: "subscriber"
+                }
+            ],
+
+            subscribedCount: [
+                {
+                    $match: {
+                        subscriber: channel._id
+                    }
+                },
+                {
+                    $count: "subscribed"
+                }
+            ],
+
+            isSubscribed: [
+                {
+                    $match: {
+                        channel: channel._id,
+                        subscriber: req.user._id
+                    }
+                },
+                {
+                    $limit: 1
+                }
+            ]
+        }
+    },
+    {
+        $addFields: {
+            isSubscribed: {
+                $gt: [
+                    { $size: "$isSubscribed" },
+                    0
+                ]
+            }
+        }
+    }
+    ]);
+
+    const subscriber = result[0].subscriberCount[0].subscriber;
+    const subscribed = result[0].subscribedCount[0].subscribed;
+    const isSubscribed = result[0].isSubscribed;
+
+    channel.subscriberCount = subscriber;
+    channel.subscribedCount = subscribed;
+    channel.isLoggedInUserSubscribed = isSubscribed;
+    
+    return res.status(200).json({
+        success :  true,
+        message : "channel fetched sucessfully",
+        channelDetails : channel
+    });
+
+    } catch (err) {
+        return res.status(500).json({
+            success : false,
+            message : err.message
+        });
+    }
+};
+
 module.exports = {
     userRegister , 
     userLogin , 
@@ -352,5 +435,6 @@ module.exports = {
     changeCurrentPassword,
     getCurrentUser,
     updateAvatarImage,
-    updateCoverImage
+    updateCoverImage,
+    getChannelProfile
 };
