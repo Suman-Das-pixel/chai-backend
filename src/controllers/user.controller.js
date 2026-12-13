@@ -3,6 +3,7 @@ const Subscription = require("../models/subscription.model.js");
 const {uploadFileOnCloudinary} = require("../utils/cloudinary.js");
 const jwt = require("jsonwebtoken");
 const validator = require("validator");
+const { default: mongoose } = require("mongoose");
 
 const generateAccessAndRefreshToken = async (user)=> {
     const accessToken = user.generateAccessToken();
@@ -361,7 +362,7 @@ const getChannelProfile = async(req,res)=> {
             subscriberCount: [
                 {
                     $match: {
-                        channel: channel._id
+                        channel: new mongoose.Types.ObjectId(channel._id)
                     }
                 },
                 {
@@ -372,7 +373,7 @@ const getChannelProfile = async(req,res)=> {
             subscribedCount: [
                 {
                     $match: {
-                        subscriber: channel._id
+                        subscriber: new mongoose.Types.ObjectId(channel._id)
                     }
                 },
                 {
@@ -383,8 +384,8 @@ const getChannelProfile = async(req,res)=> {
             isSubscribed: [
                 {
                     $match: {
-                        channel: channel._id,
-                        subscriber: req.user._id
+                        channel: new mongoose.Types.ObjectId(channel._id),
+                        subscriber: new mongoose.Types.ObjectId(req.user._id)
                     }
                 },
                 {
