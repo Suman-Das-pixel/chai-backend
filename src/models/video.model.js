@@ -8,7 +8,7 @@ const videoSchema = new Schema({
     },
     thumbnail : {
         type : String,
-        required : true
+        required : true 
     },
     title : {
         type : String,
@@ -22,6 +22,14 @@ const videoSchema = new Schema({
         type : Schema.Types.ObjectId,
         ref : "User"
     },
+    views : {
+        type : Number,
+        default : 0
+    },
+    isPublished : {
+        type : Boolean,
+        default : false
+    }
 
 } , {timestamps : true});
 
