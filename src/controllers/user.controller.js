@@ -1,9 +1,11 @@
 const User = require("../models/user.model.js");
 const Subscription = require("../models/subscription.model.js");
+const Video = require("../models/video.model.js");
+const History = require("../models/history.model.js");
 const {uploadFileOnCloudinary} = require("../utils/cloudinary.js");
 const jwt = require("jsonwebtoken");
 const validator = require("validator");
-const { default: mongoose } = require("mongoose");
+const { default: mongoose, Schema } = require("mongoose");
 
 const generateAccessAndRefreshToken = async (user)=> {
     const accessToken = user.generateAccessToken();
@@ -428,6 +430,119 @@ const getChannelProfile = async(req,res)=> {
     }
 };
 
+
+const getVideo = async (req,res) => {
+
+    try {
+        const {videoID} = req.params;
+        const video = await Video.findById(videoID);
+        if(!video){
+            return res.status(404).json({
+                success :  false,
+                message : "video doesn't exist"
+            });
+        } 
+
+        res.status(200).json({
+            success : true,
+            message : "video fetched successfully",
+            video
+        });
+
+        const history = new History({
+            user : req.user._id,
+            video : videoID
+        });
+        
+        await history.save();
+        return;
+    } catch (err) {
+        return res.status(500).json({
+            success :  false,
+            message : err.message
+        });
+    }
+}
+
+
+const getHistory = async(req,res)=> {
+    try {
+       const allShowedVideos = await History.find({user : req.user._id});
+       if(!allShowedVideos.length){
+            return res.status(200).json({
+                success :  false,
+                message : "History is empty"
+            });
+       }
+       const allShowedVideosId = allShowedVideos.map( (videoDetails) => (videoDetails.video));
+       await User.findByIdAndUpdate(req.user._id , {
+            $set : {
+                watchHistory : allShowedVideosId 
+            }
+       });
+
+
+      const historyDetails =  await User.aggregate([
+            {
+                $match : {
+                    _id : new Schema.Types.ObjectId(req.user._id)
+                }
+            },
+            {
+                $unwind : "$watchHistory"
+            },
+            {
+                $lookup: {
+                    from: "videos",
+                    localField: "watchHistory",
+                    foreignField: "_id",
+                    as: "videoDetails",
+                    pipeline : [
+                        {
+                            $lookup : {
+                                from : "users",
+                                localField : "owner",
+                                foreignField : "_id",
+                                as : "owner",
+                                pipeline : [
+                                    {
+                                        $project : {
+                                           fullname : 1,
+                                           username : 1 
+                                        }
+                                    }
+                                ]
+                            }
+                        },
+                        {
+                            $addFields :{
+                                owner : {
+                                    $first : "$owner",
+                                    $last : "$owner"
+                                }
+                            }
+                        }
+                    ]
+                }
+            },
+            {
+                $unwind: "$videoDetails"
+            }
+       ]);
+
+       return res.status(200).json({
+            success :  true,
+            message : "History fetched successfully",
+            history : historyDetails
+       });
+
+    } catch (err) {
+        return res.status(500).json({
+            success :  false,
+            message : err.message
+        });   
+    }
+}
 module.exports = {
     userRegister , 
     userLogin , 
@@ -437,5 +552,7 @@ module.exports = {
     getCurrentUser,
     updateAvatarImage,
     updateCoverImage,
-    getChannelProfile
+    getChannelProfile,
+    getVideo,
+    getHistory
 };
