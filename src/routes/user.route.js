@@ -13,7 +13,9 @@ const {
     changeCurrentPassword , 
     getCurrentUser , 
     updateAvatarImage,
-    updateCoverImage
+    updateCoverImage,
+    getVideo,
+    getHistory
 
 } = require("../controllers/user.controller.js")
 
@@ -52,6 +54,10 @@ router.route("/update-cover-Image").patch(
     validateProfileImage,
     updateCoverImage
 );
+
+router.route("/video/:videoID").get(userAuth , getVideo);
+route.route("/history").get(userAuth , getHistory);
+
 
 
 module.exports = {router};
