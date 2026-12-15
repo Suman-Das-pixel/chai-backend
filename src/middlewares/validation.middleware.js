@@ -129,4 +129,6 @@ const validateProfileImage = (req,res, next)=> {
     }
     next();
 }
+
+const validateVideoDetails = (req,res,next)=> {}
 module.exports = {validateUserRegisteredDetails , validateProfileImage};
