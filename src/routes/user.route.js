@@ -15,7 +15,8 @@ const {
     updateAvatarImage,
     updateCoverImage,
     getVideo,
-    getHistory
+    getHistory,
+    getChannelProfile
 
 } = require("../controllers/user.controller.js")
 
@@ -56,7 +57,10 @@ router.route("/update-cover-Image").patch(
 );
 
 router.route("/video/:videoID").get(userAuth , getVideo);
-route.route("/history").get(userAuth , getHistory);
+router.route("/history").get(userAuth , getHistory);
+router.route("/channel/:username").get(userAuth , getChannelProfile);
+
+
 
 
 
