@@ -1,4 +1,4 @@
-const {Schema} = require("mongoose");
+const {Schema , model} = require("mongoose");
 
 const subscriptionSchema = new Schema({
     subscriber : {
@@ -11,4 +11,4 @@ const subscriptionSchema = new Schema({
     }
 },{ timestamps : true } );
 
-module.exports = mongoose.model("Subscription" , subscriptionSchema);
+module.exports = model("Subscription" , subscriptionSchema);
