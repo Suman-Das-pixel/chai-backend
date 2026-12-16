@@ -1,5 +1,5 @@
 const validator = require("validator");
-const {isImageURLValid} = require("../utils/validateImageURLFormat");
+const {isImageURLValid , isVideoURLValid} = require("../utils/validateURLFormat");
 
 const validateUserRegisteredDetails = (req,res,next)=> {
     const {username , email , fullname , password} = req.body; 
@@ -130,5 +130,58 @@ const validateProfileImage = (req,res, next)=> {
     next();
 }
 
-const validateVideoDetails = (req,res,next)=> {}
+const validateVideoDetails = (req,res,next)=> {
+
+    const { title , description } = req.body;
+    if(
+        !title ||
+        !description ||
+        !(req.files && Array.isArray(req.files.video) && req.files.video.length) ||
+        !(req.files && Array.isArray(req.files.thumbnail) && req.files.thumbnail.length)
+    ){
+        return res.status(400).json({
+            success : false,
+            message : "All fields must be required"
+        });
+    }
+
+    if (
+        typeof (title) !== "string" ||
+        typeof (description) !== "string"
+    ) {
+        return res.status(400).json({
+            success: false,
+            message: "title , description - must me string value"
+        });
+    }
+
+    if (
+        !title.trim() ||
+        !description.trim()
+    ) {
+        return res.status(400).json({
+            success: false,
+            message: "title , description -Fields can't blank spaces"
+        });
+    }
+
+    const videoFileLocalPath = req.files.video[0].path;
+
+    if (!isVideoURLValid(videoFileLocalPath)) {
+        return res.status(400).json({
+            success: false,
+            message: "video fle must be a valid URL extension(.mp4 , . mkv , .mov  , .avi , .webm , .flv , .wmv , .m4v)"
+        });
+    } 
+
+    const thumbnailFileLocalPath = req.files.thumbnail[0].path;
+    if (!isImageURLValid(thumbnailFileLocalPath)) {
+        return res.status(400).json({
+            success: false,
+            message: "thumbnail must be a valid image URL extension(.jpg, .jpeg, .png, .webp, .gif)"
+        });
+    }
+
+    next();
+}
 module.exports = {validateUserRegisteredDetails , validateProfileImage};
