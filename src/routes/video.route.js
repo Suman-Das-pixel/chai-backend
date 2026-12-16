@@ -4,10 +4,10 @@ const {upload} = require("../middlewares/multer.middleware.js");
 const { validateVideoDetails } = require("../middlewares/validation.middleware.js");
 const router = Router();
 
-const { getVideo , postVideo } = require("../controllers/video.controller.js");
+const { getVideo , pubishVideo } = require("../controllers/video.controller.js");
 
 router.route("/:videoID").get(userAuth , getVideo);
-router.route("/post-video").post(userAuth , 
+router.route("/publishVideo").post(userAuth , 
     upload.fields([
         {
             name : "video",
@@ -20,7 +20,7 @@ router.route("/post-video").post(userAuth ,
     ]),
 
     validateVideoDetails , 
-    postVideo
+    pubishVideo
 );
 
 module.exports = {router};
