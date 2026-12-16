@@ -65,7 +65,7 @@ router.route("/video/:videoID").get(userAuth , getVideo);
 router.route("/history").get(userAuth , getHistory);
 router.route("/channel/:username").get(userAuth , getChannelProfile);
 
-router.route("/postVideo" , userAuth , 
+router.route("/postVideo").post(userAuth , 
     upload.fields([
         {
             name : "video",
