@@ -1,7 +1,14 @@
 const isImageURLValid = (localImagePath)=> {
-    if (!/\.(jpg|jpeg|png|webp|gif)$/i.test(localImagePath)) return false;
+    const imageRegex = /\.(jpg|jpeg|png|webp|gif)$/i; 
+    if (!(imageRegex.test(localImagePath))) return false;
     return true;
 }
 
-module.exports = {isImageURLValid};
+const isVideoURLValid = (localVideoPath) => {
+    const videoRegex = /\.(mp4|mkv|mov|avi|webm|flv|wmv|m4v)$/i;
+    if (!(videoRegex.test(localVideoPath))) return false;
+    return true;
+}
+
+module.exports = {isImageURLValid , isVideoURLValid};
 
