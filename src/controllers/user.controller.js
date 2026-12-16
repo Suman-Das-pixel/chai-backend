@@ -568,7 +568,7 @@ const postVideo = async(req,res)=> {
         }
 
         const videoDetails = new Video({
-            video : video.url,
+            videoFile : video.url,
             thumbnail : thumbnail.url,
             title,
             description,
@@ -587,6 +587,7 @@ const postVideo = async(req,res)=> {
         });
     }
 };
+
 module.exports = {
     userRegister , 
     userLogin , 
