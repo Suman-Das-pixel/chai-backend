@@ -12,11 +12,13 @@ const videoSchema = new Schema({
     },
     title : {
         type : String,
-        required : true
+        required : true,
+        trim : true
     },
     description : {
         type : String,
-        required : true
+        required : true,
+        trim : true
     },
     owner : {
         type : Schema.Types.ObjectId,
