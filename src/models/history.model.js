@@ -9,6 +9,6 @@ const historySchema = new Schema({
         type : Schema.Types.ObjectId,
         ref : "Video"
     }
-});
+} , { timestamps : true });
 
 module.exports = model("History" , historySchema);
