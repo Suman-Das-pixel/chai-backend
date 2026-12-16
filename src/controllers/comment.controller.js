@@ -108,7 +108,7 @@ const deleteComment = async (req,res) => {
         if(!comment){
             return res.status(400).json({
                 success :  false,
-                messgage : "Invalid Comment ID !!"
+                message : "Invalid Comment ID !!"
             });
         }
 
