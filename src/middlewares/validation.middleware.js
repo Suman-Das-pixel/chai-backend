@@ -35,7 +35,7 @@ const validateUserRegisteredDetails = (req,res,next)=> {
         ) {
             return res.status(400).json({
                 success: false,
-                message: "username , email , fullname , password - must me string value"
+                message: "fields must me string value"
             });
         }
 
@@ -48,7 +48,7 @@ const validateUserRegisteredDetails = (req,res,next)=> {
         ) {
             return res.status(400).json({
                 success: false,
-                message: "username , email , fullname , password  -Fields can't blank spaces"
+                message: "Fields can't blank spaces"
             });
         }
 
@@ -151,7 +151,7 @@ const validateVideoDetails = (req,res,next)=> {
     ) {
         return res.status(400).json({
             success: false,
-            message: "title , description - must me string value"
+            message: "fields must me string value"
         });
     }
 
@@ -161,7 +161,7 @@ const validateVideoDetails = (req,res,next)=> {
     ) {
         return res.status(400).json({
             success: false,
-            message: "title , description -Fields can't blank spaces"
+            message: "Fields can't blank spaces"
         });
     }
 
@@ -181,7 +181,6 @@ const validateVideoDetails = (req,res,next)=> {
             message: "thumbnail must be a valid image URL extension(.jpg, .jpeg, .png, .webp, .gif)"
         });
     }
-
     next();
 }
 module.exports = {validateUserRegisteredDetails , validateProfileImage , validateVideoDetails};
