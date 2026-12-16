@@ -2,15 +2,17 @@ const express = require("express");
 const router = express.Router();
 
 const {upload} = require("../middlewares/multer.middleware.js");
+
 const {
     validateUserRegisteredDetails , 
     validateProfileImage , 
     validateVideoDetails
 } = require("../middlewares/validation.middleware.js");
+
 const {userAuth} = require("../middlewares/auth.middleware.js");
 
-const {userRegister} = require("../controllers/user.controller.js");
 const {
+    userRegister ,
     userLogin , 
     userLogout , 
     refreshAccessToken ,
