@@ -34,7 +34,7 @@ const getVideo = async (req,res) => {
     }
 }
 
-const postVideo = async(req,res)=> {
+const pubishVideo = async(req,res)=> {
     
     try {
         const { title , description } = req.body;
@@ -78,4 +78,4 @@ const postVideo = async(req,res)=> {
     }
 };
 
-module.exports = {getVideo , postVideo};
+module.exports = {getVideo , pubishVideo};
