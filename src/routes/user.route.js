@@ -5,8 +5,7 @@ const {upload} = require("../middlewares/multer.middleware.js");
 
 const {
     validateUserRegisteredDetails , 
-    validateProfileImage , 
-    validateVideoDetails
+    validateProfileImage
 } = require("../middlewares/validation.middleware.js");
 
 const {userAuth} = require("../middlewares/auth.middleware.js");
@@ -20,12 +19,11 @@ const {
     getCurrentUser , 
     updateAvatarImage,
     updateCoverImage,
-    getVideo,
-    getHistory,
     getChannelProfile,
-    postVideo
+    getWatchHistory
 
 } = require("../controllers/user.controller.js")
+
 
 router.route("/register").post(
 
@@ -63,27 +61,8 @@ router.route("/update-cover-Image").patch(
     updateCoverImage
 );
 
-router.route("/video/:videoID").get(userAuth , getVideo);
-router.route("/history").get(userAuth , getHistory);
 router.route("/channel/:username").get(userAuth , getChannelProfile);
-
-router.route("/post-video").post(userAuth , 
-    upload.fields([
-        {
-            name : "video",
-            maxCount: 1
-        },
-        {
-            name : "thumbnail",
-            maxCount : 1
-        }
-    ]),
-
-    validateVideoDetails , 
-    postVideo
-);
-
-
+router.route("/history").get(userAuth , getWatchHistory);
 
 
 module.exports = {router};
