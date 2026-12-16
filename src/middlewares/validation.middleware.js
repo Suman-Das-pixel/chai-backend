@@ -183,4 +183,27 @@ const validateVideoDetails = (req,res,next)=> {
     }
     next();
 }
-module.exports = {validateUserRegisteredDetails , validateProfileImage , validateVideoDetails};
+
+const validateComment = (req,res,next) => {
+    const {content} = req.body;
+    if(!content){
+        return res.status(400).json({
+            success : false,
+            message : "content must be required"
+        });
+    }
+    if(typeof(content) !== "string"){
+        return res.status(400).json({
+            success : false,
+            message : "content must be string value"
+        });
+    }
+    if(!content.trim()){
+        return res.status(400).json({
+            success : false,
+            message : "content doesn't contain blank spaces"
+        });
+    }
+    next();
+}
+module.exports = {validateUserRegisteredDetails , validateProfileImage , validateVideoDetails , validateComment};
