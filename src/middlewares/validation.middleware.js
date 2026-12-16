@@ -184,4 +184,4 @@ const validateVideoDetails = (req,res,next)=> {
 
     next();
 }
-module.exports = {validateUserRegisteredDetails , validateProfileImage};
+module.exports = {validateUserRegisteredDetails , validateProfileImage , validateVideoDetails};
