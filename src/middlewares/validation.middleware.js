@@ -206,4 +206,33 @@ const validateComment = (req,res,next) => {
     }
     next();
 }
-module.exports = {validateUserRegisteredDetails , validateProfileImage , validateVideoDetails , validateComment};
+
+const checkWhichFieldIsUpdated = (req,res,next) => {
+    
+    const updatedFields = [
+        ...(Object.keys(req.body).filter(
+            (field) => (typeof (req.body[field]) === "string" &&
+            req.body[field].trim() !== "")
+        )),
+
+        ...(req.file ? ["thumbnail"] : [])
+    ];
+
+    if(!updatedFields.length){
+        return res.status(400).json({
+            success : false,
+            message : "At least one field fill up mandetory"
+        });
+    }
+
+    req.updatedFields = updatedFields;
+    next();
+
+}
+module.exports = {
+    validateUserRegisteredDetails , 
+    validateProfileImage , 
+    validateVideoDetails , 
+    validateComment,
+    checkWhichFieldIsUpdated
+};
