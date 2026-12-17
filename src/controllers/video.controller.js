@@ -228,8 +228,8 @@ const updateVideo = async (req,res) => {
 
 module.exports = {
     getVideoByID , 
+    getAllVideos , 
     pubishVideo ,
     deleteVideo , 
-    getAllVideos , 
     updateVideo
 };
