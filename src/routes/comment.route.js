@@ -9,12 +9,14 @@ const {
     updateComment
 } = require("../controllers/comment.controller.js");
 
-router.route("/:videoID")
-.get(userAuth , getVideoComments)
-.post(userAuth , validateComment , addComment);
+router.use(userAuth);
+
+router.route("/").post(validateComment , addComment);
+
+router.route("/:videoID").get(getVideoComments);
 
 router.route("/:videoID/:commentID")
-.delete(userAuth , deleteComment)
-.patch(userAuth , validateComment , updateComment);
+.delete(deleteComment)
+.patch(validateComment , updateComment);
 
 module.exports = {router};
