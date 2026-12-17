@@ -2,7 +2,7 @@ const Video = require("../models/video.model");
 const History = require("../models/history.model");
 const {isImageURLValid} = require("../utils/validateURLFormat");
 const {uploadFileOnCloudinary} = require("../utils/cloudinary");
-const getVideo = async (req,res) => {
+const getVideoByID = async (req,res) => {
 
     try {
         const {videoID} = req.params;
@@ -227,7 +227,7 @@ const updateVideo = async (req,res) => {
 }
 
 module.exports = {
-    getVideo , 
+    getVideoByID , 
     pubishVideo ,
     deleteVideo , 
     getAllVideos , 
