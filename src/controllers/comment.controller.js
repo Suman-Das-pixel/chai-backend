@@ -1,6 +1,6 @@
-const mongoose = require("mongoose");
 const Comment = require("../models/comment.model");
 const Video = require("../models/video.model");
+const mongoose = require("mongoose");
 
 const addComment = async (req,res) => {
     
@@ -52,25 +52,27 @@ const getVideoComments = async (req,res) => {
             });
         }
 
-        const commnetDetails = await Comment.aggregate([
+        const commentDetails = await Comment.aggregate([
             {
-                $match : new mongoose.Types.ObjectId(videoID)
+                $match : {
+                    video : new mongoose.Types.ObjectId(videoID)
+                }
             },
             {
               $lookup : {
                 from : "users",
                 localField : "owner",
                 foreignField : "_id",
-                as : "ownerDetails"
+                as : "commentOwnerDetails"
               }  
             },
             {
-                $unwind : "$ownerDetails"
+                $unwind : "$commentOwnerDetails"
             },
             {
                 $project : {
                     content : 1,
-                    ownerDetails : {
+                    commentOwnerDetails : {
                         username : 1,
                         fullname : 1
                     }     
@@ -81,8 +83,9 @@ const getVideoComments = async (req,res) => {
         return res.status(200).json({
             success : true,
             message : "All commnets fetched successfully",
-            comments : commnetDetails
+            comments : commentDetails
         });
+        
     } catch (err) {
         return res.status(500).json({
             success :  false,
@@ -121,11 +124,12 @@ const deleteComment = async (req,res) => {
         if(req.user._id.toString() !== comment.owner.toString()){
             return res.status(403).json({
                 success :  false,
-                messgage : "You have no permission for delete the comment"
+                messgage : "You are unauthorized for delete the comment"
             });
         }
         
         await Comment.findByIdAndDelete(commentID);
+
         return res.status(200).json({
             success :  false,
             messgage : "comment deleted successfully"
@@ -170,7 +174,7 @@ const updateComment = async (req,res) => {
         if(req.user._id.toString() !== comment.owner.toString()){
             return res.status(403).json({
                 success :  false,
-                messgage : "You have no permission for update the comment"
+                messgage : "You are unauthorized for update the comment"
             });
         }
         
