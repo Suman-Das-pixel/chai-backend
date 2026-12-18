@@ -15,6 +15,18 @@ const likedInTweet = async (req,res) => {
             });
         }
 
+        const isAlreadyLiked = await TweetLike.findOne({
+            tweet : tweetID,
+            likedBy : req.user._id
+        });
+                
+        if(isAlreadyLiked){
+            return res.status(400).json({
+                success : false,
+                message : "You've already liked the tweet"
+            });
+        }
+
         const tweetLike = new TweetLike({
             tweet : tweetID,
             likedBy : req.user._id
@@ -35,4 +47,44 @@ const likedInTweet = async (req,res) => {
     }
 }
 
-module.exports = { likedInTweet };
+const dislikedInTweet = async (req,res) => {
+  
+    try {
+        
+        const { tweetID } = req.params;
+        
+        const tweet = await Tweet.findById(tweetID);
+        
+        if(!tweet){
+            return res.status(404).json({
+                success : false,
+                message : "Tweet doesn't exist"
+            });
+        }
+
+        const disliked = await TweetLike.findOneAndDelete({
+            tweet: tweetID,
+            likedBy: req.user._id
+        });
+
+        if(!disliked){
+            return res.status(400).json({
+                success : false,
+                message : "You haven't liked the tweet"
+            });
+        }
+
+        return res.status(200).json({
+            success : true,
+            message : "disliked successfully on the tweet"
+        });
+
+    } catch (err) {
+        return res.status(500).json({
+            success : false,
+            message : err.message
+        });
+    }
+}
+
+module.exports = { likedInTweet ,  dislikedInTweet};
