@@ -29,3 +29,4 @@ router.route("/:playlistID/:videoID")
 .post(addVideoToPlaylist)
 .delete(removeVideoFromPlaylist);
 
+module.exports = {router};
