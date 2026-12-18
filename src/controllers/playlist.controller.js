@@ -248,12 +248,7 @@ const getUserPlaylists = async (req,res) => {
 }
 
 const removeVideoFromPlaylist = async (req,res) => {
-    // playlist id
-    // check playlist id exist or not
-    // if exist , check playlist owner
-    // check video id is exist or not in that playlist
-    // if video found then remove
-
+   
     try {
         
         const {playlistID , videoID} = req.params;
@@ -321,6 +316,7 @@ const removeVideoFromPlaylist = async (req,res) => {
 
 const updatePlaylist = async (req,res) => {
     try {
+        
         const {playlistID} = req.params;
         
         const playlist = await Playlist.findById(playlistID);
@@ -335,7 +331,7 @@ const updatePlaylist = async (req,res) => {
         if(req.user._id.toString() !== playlist.owner.toString()){
             return res.status(403).json({
                 success : false,
-                message : "You are not authorized for updated in the playlist"
+                message : "You are not authorized for updated the playlist"
             });
         }
         
