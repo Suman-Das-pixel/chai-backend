@@ -229,6 +229,38 @@ const checkWhichFieldIsUpdated = (req,res,next) => {
     next();
 
 }
+
+const validatePlaylistDetails = (req,res,next) => {
+        
+        const validFields = {};
+        const error = [];
+        
+        for(let field in req.body){
+            if(typeof(field === "string")){
+                if(req.body[field].trim()){
+                    validFields[field] = req.body[field].trim();
+                }
+            }
+            else{
+                error.push(`"${field}" must be a string value`);
+            }
+        }
+        
+        if(error.length){
+            return res.status(400).json({
+                success : false,
+                message : error
+            });
+        }
+
+        if((Object.keys(validFields).length !== 2)){
+            return res.status(400).json({
+                success : false,
+                message : "All fields fill up mandetory"
+            });
+        }
+        next();
+}
 module.exports = {
     validateUserRegisteredDetails , 
     validateProfileImage , 
