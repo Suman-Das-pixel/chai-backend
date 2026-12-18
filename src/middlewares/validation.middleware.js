@@ -266,5 +266,6 @@ module.exports = {
     validateProfileImage , 
     validateVideoDetails , 
     validateComment,
-    checkWhichFieldIsUpdated
+    checkWhichFieldIsUpdated , 
+    validatePlaylistDetails
 };
