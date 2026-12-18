@@ -15,6 +15,18 @@ const likedInComment = async (req,res) => {
             });
         }
 
+        const isAlreadyLiked = await CommentLike.findOne({
+            comment : commentID,
+            likedBy : req.user._id
+        });
+        
+        if(isAlreadyLiked){
+            return res.status(400).json({
+                success : false,
+                message : "You've already liked the comment"
+            });
+        }
+
         const commentLike = new CommentLike({
             comment : commentID,
             likedBy : req.user._id
@@ -35,4 +47,44 @@ const likedInComment = async (req,res) => {
     }
 }
 
-module.exports = { likedInComment };
+const dislikedInComment = async (req,res) => {
+  
+    try {
+        
+        const { commentID } = req.params;
+        
+        const comment = await Comment.findById(commentID);
+        
+        if(!comment){
+            return res.status(404).json({
+                success : false,
+                message : "comment doesn't exist"
+            });
+        }
+
+        const disliked = await CommentLike.findOneAndDelete({
+            comment: commentID,
+            likedBy: req.user._id
+        });
+
+        if(!disliked){
+            return res.status(400).json({
+                success : false,
+                message : "You haven't liked the comment"
+            });
+        }   
+
+        return res.status(200).json({
+            success : true,
+            message : "disliked successfully on the comment"
+        });
+
+    } catch (err) {
+        return res.status(500).json({
+            success : false,
+            message : err.message
+        });
+    }
+}
+
+module.exports = { likedInComment ,  dislikedInComment };
