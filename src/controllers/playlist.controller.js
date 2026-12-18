@@ -247,10 +247,156 @@ const getUserPlaylists = async (req,res) => {
     }
 }
 
+const removeVideoFromPlaylist = async (req,res) => {
+    // playlist id
+    // check playlist id exist or not
+    // if exist , check playlist owner
+    // check video id is exist or not in that playlist
+    // if video found then remove
+
+    try {
+        
+        const {playlistID , videoID} = req.params;
+        
+        const playlist = await Playlist.findById(playlistID);
+        
+        if(!playlist){
+            return res.status(404).json({
+                success : false,
+                message : "Playlist doesn't exist"
+            });
+        }
+
+        if(req.user._id.toString() !== playlist.owner.toString()){
+            return res.status(403).json({
+                success : false,
+                message : "You are not authorized for delete video in the playlist"
+            });
+        }
+
+        if(!(playlist.videos.length)){
+            return res.status(200).json({
+                success : true,
+                message : "Playlist is empty"
+            });
+        }
+
+        const isVideoExistInPlaylist = playlist.videos.some( (id) => (id.toString() === videoID) );
+        
+        if(!isVideoExistInPlaylist){
+            return res.status(404).json({
+                success : true,
+                message : "video doesn't exist in your playlist"
+            });
+        }
+
+        const existingVideos = playlist.videos.filter( (id) => (id.toString() !== videoID) );
+
+        const afterDeleteVideoInPlayist = await Playlist.findByIdAndUpdate(playlist , 
+            {
+                $set : {
+                    videos : existingVideos
+                }
+            },
+            {
+                new : true
+            }
+        ).select("-owner");
+
+        return res.status(200).json({
+            success : true,
+            message : "video deleted successfylly in your playlist",
+            playlist : afterDeleteVideoInPlayist
+        });
+
+    } catch (err) {
+
+        return res.status(500).json({
+            success : false,
+            message : err.message
+        });
+    }
+
+}
+
+const updatePlaylist = async (req,res) => {
+    try {
+        const {playlistID} = req.params;
+        
+        const playlist = await Playlist.findById(playlistID);
+        
+        if(!playlist){
+            return res.status(404).json({
+                success : false,
+                message : "Playlist doesn't exist"
+            });
+        }
+
+        if(req.user._id.toString() !== playlist.owner.toString()){
+            return res.status(403).json({
+                success : false,
+                message : "You are not authorized for updated in the playlist"
+            });
+        }
+        
+        const updatedFields = {};
+        const error = [];
+        
+        for(let field in req.body){
+            if(typeof(field === "string")){
+                if(req.body[field].trim()){
+                    updatedFields[field] = req.body[field].trim();
+                }
+            }
+            else{
+                error.push(`"${field}" must be a string value`);
+            }
+        }
+
+        if(error.length){
+            return res.status(400).json({
+                success : false,
+                message : error
+            });
+        }
+
+        if(!(Object.keys(updatedFields).length)){
+            return res.status(400).json({
+                success : false,
+                message : "At least one field fill up mandetory"
+            });
+        }
+
+        const updatedPlaylist = await Playlist.findByIdAndUpdate(playlistID , 
+            {
+                $set : updatedFields
+            },
+            {
+                new :true
+            }
+        ).select("-owner");
+
+        return res.status(200).json({
+            success : true,
+            message : "Playlist updated successfully",
+            updatedPlaylist
+        });
+    } catch (err) {
+        
+        return res.status(500).json({
+            success : false,
+            message : err.message
+        });
+    }    
+}
+
+
 module.exports = {
     createPlaylist , 
     addVideoToPlaylist , 
     deletePlaylist , 
     getPlaylistByID , 
-    getUserPlaylists
+    getUserPlaylists ,
+    removeVideoFromPlaylist , 
+    updatePlaylist
 };
