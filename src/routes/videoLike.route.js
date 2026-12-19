@@ -10,7 +10,7 @@ const {
 
 router.use(userAuth);
 
-router.route("/videos").get(getLikedVideos);
+router.route("/").get(getLikedVideos);
 
 router.route("/:videoID")
 .post(likedInVideo)
