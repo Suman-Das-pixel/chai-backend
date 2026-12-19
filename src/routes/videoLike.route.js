@@ -12,7 +12,7 @@ router.use(userAuth);
 
 router.route("/videos").get(getLikedVideos);
 
-router.route("/video/:videoID")
+router.route("/:videoID")
 .post(likedInVideo)
 .delete(dislikedInVideo);
 
