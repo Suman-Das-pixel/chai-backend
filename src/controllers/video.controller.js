@@ -182,6 +182,14 @@ const deleteVideo = async (req,res) => {
 
     try {
         const {videoID} = req.params;
+        
+        if(!mongoose.isValidObjectId(videoID)){
+            return res.status(400).json({
+                success : false,
+                message : "Invalid video ID"
+            });
+        }
+
         const video = await Video.findById(videoID);
         if(!video){
             return res.status(404).json({
@@ -215,6 +223,14 @@ const updateVideo = async (req,res) => {
     try {
         
         const { videoID } = req.params;
+        
+        if(!mongoose.isValidObjectId(videoID)){
+            return res.status(400).json({
+                success : false,
+                message : "Invalid video ID"
+            });
+        }
+        
         const video = await Video.findById(videoID);
         
         if(!video){
