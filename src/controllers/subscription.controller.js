@@ -109,7 +109,7 @@ const getOwnChannelSubscribers = async (req,res) => {
    }
 }
 
-const doSubscribed = async (req,res) => {
+const subscribedChannel = async (req,res) => {
     
     try {
         
@@ -175,7 +175,7 @@ const doSubscribed = async (req,res) => {
     }
 }
 
-const doUnsubscribed = async (req,res) => {
+const unsubscribedChannel = async (req,res) => {
     
     try {
         
@@ -238,6 +238,6 @@ const doUnsubscribed = async (req,res) => {
 module.exports = { 
     getOwnSubscribedChannels , 
     getOwnChannelSubscribers , 
-    doSubscribed ,
-    doUnsubscribed
+    subscribedChannel , 
+    unsubscribedChannel
 };
