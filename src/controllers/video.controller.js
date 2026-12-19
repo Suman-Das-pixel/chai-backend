@@ -2,32 +2,81 @@ const Video = require("../models/video.model");
 const History = require("../models/history.model");
 const {isImageURLValid} = require("../utils/validateURLFormat");
 const {uploadFileOnCloudinary} = require("../utils/cloudinary");
+const mongoose = require("mongoose");
 
 const getVideoByID = async (req,res) => {
 
     try {
+        
         const {videoID} = req.params;
-        const video = await Video.findById(videoID);
-        if(!video){
+        
+        if(!mongoose.isValidObjectId(videoID)){
+            return res.status(400).json({
+                success : false,
+                message : "Invalid video ID"
+            });
+        }
+
+        const videoDetails =  await Video.aggregate([
+            
+            {
+                $match : {
+                    _id : new mongoose.Types.ObjectId(videoID)
+                }
+            },
+
+            {
+                $lookup : {
+                    from : "users",
+                    localField : "owner",
+                    foreignField : "_id",
+                    as : "ownerDetails"
+                }
+            }, 
+            {
+                $unwind : "$ownerDetails"
+            },
+            {
+                $project : {
+                    videoFile : 1,
+                    thumbnail : 1,
+                    title : 1,
+                    description : 1,
+                    views : 1,
+                    ownerDetails : {
+                        username : 1,
+                        fullname : 1 
+                    }
+                }
+            }
+        ]);
+
+        if(!videoDetails.length){
             return res.status(404).json({
                 success :  false,
                 message : "video doesn't exist"
             });
-        } 
-
+        }
+ 
         res.status(200).json({
             success : true,
             message : "video fetched successfully",
-            video
+            video : videoDetails
         });
 
-        const history = new History({
-            user : req.user._id,
-            video : videoID
-        });
-        
-        await history.save();
-        return;
+        try {
+
+            const history = new History({
+                user: req.user._id,
+                video: videoID
+            });
+
+            await history.save();
+
+        } catch (err) {
+            console.error("watch history error:", err.message);
+        }
+       
     } catch (err) {
         return res.status(500).json({
             success :  false,
