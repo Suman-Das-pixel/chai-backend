@@ -33,6 +33,22 @@ const addVideoToPlaylist = async (req,res) => {
     try {
         
         const {playlistID , videoID} = req.params;
+        
+        if(!mongoose.isValidObjectId(playlistID)){
+            return res.status(400).json({
+                success : false,
+                message : "Invalid playlist ID"
+            });
+        }
+        
+                
+        if(!mongoose.isValidObjectId(videoID)){
+            return res.status(400).json({
+                success : false,
+                message : "Invalid video ID"
+            });
+        }
+
         const playlist = await Playlist.findById(playlistID);
         
         if(!playlist){
@@ -80,7 +96,8 @@ const addVideoToPlaylist = async (req,res) => {
             success : true,
             message : "video added successfully in your playlist",
             playlist : afterAddVideoInPlaylist
-        });        
+        });
+
     } catch (err) {
         return res.status(500).json({
             success : false,
@@ -94,6 +111,14 @@ const deletePlaylist = async (req,res) => {
     try {
         
         const {playlistID} = req.params;
+        
+        if(!mongoose.isValidObjectId(playlistID)){
+            return res.status(400).json({
+                success : false,
+                message : "Invalid playlist ID"
+            });
+        }
+               
         const playlist = await Playlist.findById(playlistID);
         
         if(!playlist){
@@ -130,6 +155,13 @@ const getPlaylistByID = async (req,res) => {
         
         const {playlistID} = req.params;
         
+        if(!mongoose.isValidObjectId(playlistID)){
+            return res.status(400).json({
+                success : false,
+                message : "Invalid playlist ID"
+            });
+        }
+                
         const playlist = await Playlist.findById(playlistID);
         
         if(!playlist){
@@ -187,6 +219,13 @@ const getUserPlaylists = async (req,res) => {
     try {
         const {userID} = req.params;
         
+        if(!mongoose.isValidObjectId(userID)){
+            return res.status(400).json({
+                success : false,
+                message : "Invalid user ID"
+            });
+        }
+
         const user = await User.findById(userID);
         
         if(!user){
@@ -253,6 +292,20 @@ const removeVideoFromPlaylist = async (req,res) => {
         
         const {playlistID , videoID} = req.params;
         
+        if(!mongoose.isValidObjectId(playlistID)){
+            return res.status(400).json({
+                success : false,
+                message : "Invalid playlist ID"
+            });
+        }
+        
+        if(!mongoose.isValidObjectId(videoID)){
+            return res.status(400).json({
+                success : false,
+                message : "Invalid video ID"
+            });
+        }
+
         const playlist = await Playlist.findById(playlistID);
         
         if(!playlist){
@@ -318,6 +371,13 @@ const updatePlaylist = async (req,res) => {
     try {
         
         const {playlistID} = req.params;
+        
+        if(!mongoose.isValidObjectId(playlistID)){
+            return res.status(400).json({
+                success : false,
+                message : "Invalid playlist ID"
+            });
+        }
         
         const playlist = await Playlist.findById(playlistID);
         
