@@ -1,5 +1,7 @@
 const User = require("../models/user.model");
 const Video = require("../models/video.model");
+const Subscription = require("../models/subscription.model");
+const videoLike = require("../models/videoLike.model");
 const mongoose = require("mongoose");
 
 const getChannelVideos = async (req,res) => {
@@ -84,6 +86,86 @@ const getChannelVideos = async (req,res) => {
 }
 
 const getOwnChannelStats = async (req,res) => {
-       // TODO: Get the channel stats like total video views, total subscribers, total videos, total likes etc.
+    
+    try {
         
+     const videoStats = await Video.aggregate([
+        {
+            $match: {
+                owner: new mongoose.Types.ObjectId(req.user._id)
+            }
+        },
+
+       {
+            $lookup: {
+                from: "videolikes",
+                localField: "_id",
+                foreignField: "video",
+                as: "likeDetails"
+            }
+        },
+
+    {
+        $addFields: {
+            totalLikes: {
+                $size: "$likeDetails"
+            }
+        }
+    },
+
+    {
+        $group: {
+            _id: null,
+            totalViews: {
+                $sum: "$views"
+            },
+            totalVideos: {
+                $sum: 1
+            },
+            totalLikes: {
+                $sum: "$totalLikes"
+            }
+        }
+    },
+
+    {
+        $project: {
+            _id: 0,
+            totalViews: 1,
+            totalVideos: 1,
+            totalLikes: 1
+        }
+    }
+]);
+
+    const totalSubscribers = await Subscription.countDocuments({
+        channel: req.user._id
+    });
+
+
+    const stats = videoStats[0] || {
+        totalViews: 0,
+        totalVideos: 0,
+        totalLikes: 0
+    };
+
+
+    return res.status(200).json({
+        success: true,
+        message: "Channel stats fetched successfully",
+        totalVideos: stats.totalVideos,
+        totalViews: stats.totalViews,
+        totalLikes: stats.totalLikes,
+        totalSubscribers
+    });
+    
+    } catch (err) {
+
+        return res.status(500).json({
+            success : false,
+            message : err.message
+        });    
+    }
 }
+
+module.exports = { getChannelVideos , getOwnChannelStats };
