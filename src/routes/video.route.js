@@ -1,11 +1,11 @@
 const {Router} = require("express");
 const {userAuth} = require("../middlewares/auth.middleware.js");
 const {upload} = require("../middlewares/multer.middleware.js");
-const { validateVideoDetails } = require("../middlewares/validation.middleware.js");
+const { validateVideoDetails , checkWhichFieldIsUpdatedForVideos } = require("../middlewares/validation.middleware.js");
 const router = Router();
 
 const { 
-    getVideo , 
+    getVideoByID , 
     getAllVideos , 
     pubishVideo , 
     deleteVideo ,
@@ -33,8 +33,12 @@ router.route("/")
 );
 
 router.route("/:videoID")
-.get(getVideo)
-.patch(updateVideo)
+.get(getVideoByID)
+.patch(
+    upload.single("thumbnail"),
+    checkWhichFieldIsUpdatedForVideos,
+    updateVideo
+)
 .delete(deleteVideo);
 
 
