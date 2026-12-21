@@ -6,7 +6,7 @@ const mongoose = require("mongoose");
 const createPlaylist = async (req,res) => {
     try {
         const { name , description } = req.body;
-        
+    
         const playlist = new Playlist({
             owner : req.user._id,
             name ,
@@ -162,15 +162,6 @@ const getPlaylistByID = async (req,res) => {
             });
         }
                 
-        const playlist = await Playlist.findById(playlistID);
-        
-        if(!playlist){
-            return res.status(404).json({
-                success : false,
-                message : "Playlist doesn't exist"
-            });
-        }
-
         const playlistDetails = await Playlist.aggregate([
             {
                 $match : {
@@ -200,10 +191,16 @@ const getPlaylistByID = async (req,res) => {
             }
         ]);
 
+        if(!playlistDetails.length){
+            return res.status(404).json({
+                success : false,
+                message : "Playlist doesn't exist"
+            });
+        }
         return res.status(200).json({
             success : true,
             message : "Playlist fetched successfully",
-            playlist : playlistDetails
+            playlist : playlistDetails[0]
         });
 
     } catch (err) {
@@ -235,15 +232,6 @@ const getUserPlaylists = async (req,res) => {
             });
         }
         
-        const playlists = await Playlist.find({owner : userID});
-        
-        if(!playlists.length){
-            return res.status(200).json({
-                success : true,
-                message : "No Playlist available to the user"
-            });
-        }
-
         const playlistDetails = await Playlist.aggregate([
             {
                 $match : {
@@ -273,9 +261,16 @@ const getUserPlaylists = async (req,res) => {
             }
         ]);
 
+        if(!playlistDetails.length){
+            return res.status(200).json({
+                success : true,
+                message : "No Playlist available to the user"
+            });
+        }
         return res.status(200).json({
             success : true,
-            playlists : playlistDetails
+            message : "users playlist fetched successfully",
+            playlists : playlistDetails[0]
         });
 
     } catch (err) {
