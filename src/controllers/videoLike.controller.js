@@ -1,11 +1,19 @@
 const Video  = require("../models/video.model");
 const VideoLike = require("../models/videoLike.model");
+const mongoose = require("mongoose");
 
 const likedInVideo = async (req,res) => {
     
     try {
         const { videoID } = req.params;
         
+        if (!mongoose.isValidObjectId(videoID)) {       
+            return res.status(400).json({
+                success: false,
+                message: "Invalid video ID"
+            });
+        }
+
         const video = await Video.findById(videoID);
         
         if(!video){
@@ -53,6 +61,13 @@ const dislikedInVideo = async (req,res) => {
         
         const { videoID } = req.params;
         
+        if (!mongoose.isValidObjectId(videoID)) {       
+            return res.status(400).json({
+                success: false,
+                message: "Invalid video ID"
+            });
+        }
+
         const video = await Video.findById(videoID);
         
         if(!video){
@@ -90,15 +105,7 @@ const dislikedInVideo = async (req,res) => {
 
 const getLikedVideos = async (req,res) => {
     try {
-        const likedVideos = await VideoLike.find({});
-        
-        if(!likedVideos.length){
-            return res.status(200).json({
-                success : true,
-                message : "No Liked videos available now"
-            });
-        }
-
+       
         const likedVideoDetials = await VideoLike.aggregate([
         {
             $lookup: {
@@ -124,6 +131,13 @@ const getLikedVideos = async (req,res) => {
             }
         },]);
 
+        if(!likedVideoDetials.length){
+            return res.status(200).json({
+                success : true,
+                message : "No Liked videos available now"
+            });
+        }
+        
         return res.status(200).json({
             succes : true,
             message : "All liked videos fetched successfully",
