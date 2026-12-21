@@ -2,6 +2,7 @@ const {Router} = require("express");
 const router = Router();
 
 const {userAuth} = require("../middlewares/auth.middleware.js");
+const {validateContent} = require("../middlewares/validation.middleware.js");
 
 const {
     createTweet , 
@@ -12,12 +13,12 @@ const {
 
 router.use(userAuth);
 
-router.route("/").post(createTweet);
+router.route("/").post(validateContent , createTweet);
 
 router.route("/user/:userID").get(getUserTweets);
 
 router.route("/:tweetID")
 .delete(deleteTweet)
-.patch(updateTweet);
+.patch(validateContent , updateTweet);
 
 module.exports = {router};
