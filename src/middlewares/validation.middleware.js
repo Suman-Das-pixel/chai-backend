@@ -84,6 +84,13 @@ const validateUserRegisteredDetails = (req,res,next)=> {
             });
         }
     
+        // check the length of password :
+        if(password.length<8){
+            return res.status(400).json({
+                success: false,
+                message: "Password must be minimum 8 characters"
+            }); 
+        }
     
     // Check password strength :
         if (!validator.isStrongPassword(password)) {
