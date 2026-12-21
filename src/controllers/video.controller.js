@@ -258,9 +258,9 @@ const updateVideo = async (req,res) => {
         const video = await Video.findById(videoID);
         
         if(!video){
-            return res.status(400).json({
+            return res.status(404).json({
                 success : false,
-                message : "Invalid Video ID !!"
+                message : "Video doesn't exist !!"
             });
         }
         
