@@ -1,11 +1,19 @@
 const Tweet  = require("../models/tweet.model");
 const TweetLike = require("../models/tweetLike.model");
+const mongoose = require("mongoose");
 
 const likedInTweet = async (req,res) => {
     
     try {
         const { tweetID } = req.params;
         
+        if (!mongoose.isValidObjectId(tweetID)) {       
+            return res.status(400).json({
+                success: false,
+                message: "Invalid tweet ID"
+            });
+        }
+
         const tweet = await Tweet.findById(tweetID);
         
         if(!tweet){
@@ -52,6 +60,13 @@ const dislikedInTweet = async (req,res) => {
     try {
         
         const { tweetID } = req.params;
+        
+        if (!mongoose.isValidObjectId(tweetID)) {       
+            return res.status(400).json({
+                success: false,
+                message: "Invalid tweet ID"
+            });
+        }
         
         const tweet = await Tweet.findById(tweetID);
         
