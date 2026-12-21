@@ -21,6 +21,17 @@ const options = {
 const userRegister = async (req,res)=> {
     
     const {username , email , password , fullname} = req.body;
+    
+    const existedUser = await User.findOne({
+        $or: [{ username }, { email }]
+    });
+
+    if(existedUser){
+        return res.status(409).json({
+            success : false,
+            message : "user with username or email already exist"
+        });
+    }
 
     const avatarLocalPath = req.files.avatar[0].path;
     const coverImageLocalPath = req.coverImageLocalPath;  
@@ -45,40 +56,38 @@ const userRegister = async (req,res)=> {
                 }); 
             }
         }
-    
-        const existedUser = await User.findOne({
-            $or: [{ username }, { email }]
-        });
-
-        if(existedUser){
-            return res.status(409).json({
-                success : false,
-                message : "user with username or email already exist"
+       
+        try {
+            const user = new User({
+                username,
+                email,
+                fullname,
+                avatar : avatarImage.url,
+                coverImage : coverImage?.url || null,
+                password
             });
-        }
-        const user = await User.create({
-            username,
-            email,
-            fullname,
-            avatar : avatarImage.url,
-            coverImage : coverImage?.url || null,
-            password
-        });
-        const createdUser = await User.findById(user._id).select(
-            "-password -refreshToken"
-        )
+                
+            const {accessToken , refreshToken} = generateAccessAndRefreshToken(user);
+            user.refreshToken = refreshToken;
 
-        if(!createdUser){
+            await user.save({validateBeforeSave : true});
+
+            return res
+                .cookie("accessToken" , accessToken , options)
+                .cookie("refrshToken", refreshToken , options)
+                .status(201).json({
+                success : true,
+                message : "user regsitered successfully",
+                registeredUser : user
+            });
+        
+        } catch (error) {
             return res.status(500).json({
                 success : false,
-                message : "something wen't wrong while registerd the user"
+                message : "something wen't wrong while registered the user"
             });
-        }
-        return res.status(201).json({
-            success : true,
-            message : "user regsitered successfully",
-            user : createdUser
-        });
+        }            
+        
 
     } catch (err) {
         res.status(500).json({
