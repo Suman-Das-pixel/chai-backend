@@ -1,11 +1,19 @@
 const Comment  = require("../models/comment.model");
 const CommentLike = require("../models/commentLike.model");
+const mongoose = require("mongoose");
 
 const likedInComment = async (req,res) => {
     
     try {
         const { commentID } = req.params;
-        
+                
+        if (!mongoose.isValidObjectId(commentID)) {       
+            return res.status(400).json({
+                success: false,
+                message: "Invalid comment ID"
+            });
+        }
+
         const comment = await Comment.findById(commentID);
         
         if(!comment){
@@ -52,6 +60,13 @@ const dislikedInComment = async (req,res) => {
     try {
         
         const { commentID } = req.params;
+        
+        if (!mongoose.isValidObjectId(commentID)) {       
+            return res.status(400).json({
+                success: false,
+                message: "Invalid comment ID"
+            });
+        }
         
         const comment = await Comment.findById(commentID);
         
