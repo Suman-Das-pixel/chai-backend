@@ -226,7 +226,7 @@ const changeCurrentPassword = async (req,res)=> {
      const user = req.user;
      const isOldPasswordMatch = await user.isPasswordMatch(oldPassword);
      
-     // checl old password :
+     // check old password :
     if(!isOldPasswordMatch){
         return res.status(400).json({
             success : false,
@@ -238,7 +238,7 @@ const changeCurrentPassword = async (req,res)=> {
     if(!(newPassword.length>=8)){
         return res.status(400).json({
             success : false,
-            message : "new password must be 8 characters"
+            message : "new password must be minimum 8 characters"
         }); 
     }
 
