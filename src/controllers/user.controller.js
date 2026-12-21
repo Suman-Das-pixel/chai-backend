@@ -1,6 +1,5 @@
 const User = require("../models/user.model.js");
 const Subscription = require("../models/subscription.model.js");
-const Video = require("../models/video.model.js");
 const History = require("../models/history.model.js");
 const {uploadFileOnCloudinary} = require("../utils/cloudinary.js");
 const jwt = require("jsonwebtoken");
