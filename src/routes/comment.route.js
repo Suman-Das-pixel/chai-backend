@@ -1,7 +1,7 @@
 const {Router} = require("express");
 const router = Router();
 const {userAuth} = require("../middlewares/auth.middleware.js");
-const {validateComment} = require("../middlewares/validation.middleware.js");
+const {validateContent} = require("../middlewares/validation.middleware.js");
 const {
     addComment , 
     getVideoComments , 
@@ -11,12 +11,12 @@ const {
 
 router.use(userAuth);
 
-router.route("/").post(validateComment , addComment);
+router.route("/").post(validateContent , addComment);
 
 router.route("/:videoID").get(getVideoComments);
 
 router.route("/:videoID/:commentID")
 .delete(deleteComment)
-.patch(validateComment , updateComment);
+.patch(validateContent , updateComment);
 
 module.exports = {router};
