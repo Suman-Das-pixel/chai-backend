@@ -184,7 +184,7 @@ const validateVideoDetails = (req,res,next)=> {
     next();
 }
 
-const validateComment = (req,res,next) => {
+const validateContent = (req,res,next) => {
     const {content} = req.body;
     if(!content){
         return res.status(400).json({
@@ -201,7 +201,7 @@ const validateComment = (req,res,next) => {
     if(!content.trim()){
         return res.status(400).json({
             success : false,
-            message : "content doesn't contain blank spaces"
+            message : "content doesn't contain empty spaces"
         });
     }
     next();
@@ -265,7 +265,7 @@ module.exports = {
     validateUserRegisteredDetails , 
     validateProfileImage , 
     validateVideoDetails , 
-    validateComment,
+    validateContent,
     checkWhichFieldIsUpdatedForVideos , 
     validatePlaylistDetails ,
 };
