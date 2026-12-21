@@ -4,15 +4,6 @@ const mongoose = require("mongoose");
 
 const getOwnSubscribedChannels = async (req,res) => {
     try {
-        
-        const subscribedChannels = await Subscription.find({subscriber : req.user._id});
-        
-        if(!subscribedChannels.length){
-            return res.status(200).json({
-                success : true,
-                message : "You haven't any subscribed channel"
-            });
-        }
 
         const subscribedChannelDetails = await Subscription.aggregate([
             {
@@ -42,6 +33,12 @@ const getOwnSubscribedChannels = async (req,res) => {
             }
         ]);
 
+        if(!subscribedChannelDetails.length){
+            return res.status(200).json({
+                success : true,
+                message : "You haven't any subscribed channel"
+            });
+        }
         return res.status(200).json({
             success : true,
             message : "All subscribed channel fetched successfully",
@@ -59,15 +56,7 @@ const getOwnSubscribedChannels = async (req,res) => {
 
 const getOwnChannelSubscribers = async (req,res) => {
    try {
-        const subscibers = await Subscription.find({channel : req.user._id});
         
-        if(!subscibers.length){
-            return res.status(200).json({
-                success : true,
-                message : "You haven't any subscriber"
-            });
-        }
-
         const subscribersDetails = await Subscription.aggregate([
             {
                 $match : {
@@ -95,6 +84,12 @@ const getOwnChannelSubscribers = async (req,res) => {
             }
         ]);
 
+        if(!subscribersDetails.length){
+            return res.status(200).json({
+                success : true,
+                message : "You haven't any subscriber"
+            });
+        }
         return res.status(200).json({
             success : true,
             message : "All subscribers fetched successfully",
