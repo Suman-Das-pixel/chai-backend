@@ -1,6 +1,6 @@
 const Tweet = require("../models/tweet.model");
 const User = require("../models/user.model");
-const {Schema} = require("mongoose");
+const mongoose = require("mongoose");
 
 const createTweet = async (req,res) => {
     try {
@@ -31,7 +31,7 @@ const createTweet = async (req,res) => {
 const deleteTweet = async (req,res) => {
     try {
         const {tweetID} = req.params;
-        
+
         if(!mongoose.isValidObjectId(tweetID)){
             return res.status(400).json({
                 success : false,
