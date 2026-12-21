@@ -64,15 +64,7 @@ const getVideoComments = async (req,res) => {
                 message : "Video doesn't exist"
             });
         }
-        const comments = await Comment.find({video : videoID});
-        if(!comments.length){
-
-            return res.status(200).json({
-                success : false,
-                message : "No comments available"
-            });
-        }
-
+        
         const commentDetails = await Comment.aggregate([
             {
                 $match : {
@@ -100,6 +92,13 @@ const getVideoComments = async (req,res) => {
                 }
             }
         ]);
+
+        if(!commentDetails.length){
+            return res.status(200).json({
+                success : false,
+                message : "No comments available"
+            });
+        }
 
         return res.status(200).json({
             success : true,
@@ -204,18 +203,18 @@ const updateComment = async (req,res) => {
         const video = await Video.findById(videoID);
         
         if(!video){
-            return res.status(400).json({
+            return res.status(404).json({
                 success :  false,
-                messgage : "Invalid Video ID !!"
+                messgage : "Video doesn't exist!!"
             });
         }
 
         const comment = await Comment.findById(commentID);
 
         if(!comment){
-            return res.status(400).json({
+            return res.status(404).json({
                 success :  false,
-                messgage : "Invalid Comment ID !!"
+                messgage : "Comment doesn't exist !!"
             });
         }
 
@@ -242,6 +241,7 @@ const updateComment = async (req,res) => {
                 new : true 
             }   
         );
+        
         return res.status(200).json({
             success :  false,
             messgage : "comment updated successfully",
