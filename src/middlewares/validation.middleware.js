@@ -207,7 +207,7 @@ const validateComment = (req,res,next) => {
     next();
 }
 
-const checkWhichFieldIsUpdated = (req,res,next) => {
+const checkWhichFieldIsUpdatedForVideos = (req,res,next) => {
     
     const updatedFields = [
         ...(Object.keys(req.body).filter(
@@ -266,6 +266,6 @@ module.exports = {
     validateProfileImage , 
     validateVideoDetails , 
     validateComment,
-    checkWhichFieldIsUpdated , 
-    validatePlaylistDetails
+    checkWhichFieldIsUpdatedForVideos , 
+    validatePlaylistDetails ,
 };
