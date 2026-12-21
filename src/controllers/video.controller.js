@@ -66,6 +66,29 @@ const getVideoByID = async (req,res) => {
 
         try {
 
+            const isUserAlreadyViewTheVideo = await History.findOne(
+                {
+                    user: req.user._id,
+                    video: videoID    
+                }
+            );
+
+            if(!isUserAlreadyViewTheVideo){
+                await Video.findByIdAndUpdate(videoID,
+                    {
+                        $inc: {
+                            views: 1
+                        }
+                    }
+                );
+            }
+
+        } catch (err) {
+            console.error("views increment error:", err.message);
+        }
+
+        try {
+
             const history = new History({
                 user: req.user._id,
                 video: videoID
@@ -76,7 +99,7 @@ const getVideoByID = async (req,res) => {
         } catch (err) {
             console.error("watch history error:", err.message);
         }
-       
+        
     } catch (err) {
         return res.status(500).json({
             success :  false,
@@ -87,6 +110,7 @@ const getVideoByID = async (req,res) => {
 
 const getAllVideos = async (req,res) => {
     try {
+
         const allVideos = await Video.find({});
         if(!allVideos.length){
             return res.status(200).json({
@@ -168,7 +192,7 @@ const pubishVideo = async (req,res) => {
         await videoDetails.save();
         return res.status(200).json({
             success : false,
-            message : "video post successfully"
+            message : "video publish successfully"
         });
     } catch (err) {
         return res.status(500).json({
@@ -201,7 +225,7 @@ const deleteVideo = async (req,res) => {
         if(req.user._id.toString() !== video.owner.toString()){
             return res.status(403).json({
                 success : false,
-                message : "You have no permission for delete the video"
+                message : "You are not authorized for delete the video"
             });
         }
 
